@@ -205,6 +205,54 @@ body {
     align-items: center;
     justify-content: center;
     transition: all 0.2s ease;
+    
+}
+/* Punto rojo - DERECHA */
+.character::before {
+    content: "";
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    background: #ff4444;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 3px rgba(0,0,0,0.3);
+    z-index: 11;
+}
+
+/* ===== BOTONES DE ELIMINACIÓN INDIVIDUAL ===== */
+.delete-command-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.delete-command-btn:hover {
+    background: #c0392b;
+    transform: scale(1.1);
+}
+
+/* Asegurar que los comandos tengan espacio para el botón */
+.program-command {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 15px;
+    margin: 5px;
 }
 
 .character.dragging {
@@ -554,12 +602,12 @@ body {
     background: #ff6b6b;
     color: white;
     border-radius: 50%;
-    width: 20px;
-    height: 20px;
+    width: 30px;
+    height: 30 px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.8rem;
+    font-size: 1rem;
     font-weight: bold;
     margin-left: 5px;
 }

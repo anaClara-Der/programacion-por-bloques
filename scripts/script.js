@@ -675,11 +675,45 @@ document.addEventListener("DOMContentLoaded", () => {
     programWithCounts.forEach((cmd, index) => {
       let text = `${cmd.icon} ${cmd.name}`;
 
-      appendProgramLine(
-        text,
-        index === 0 ? "program-command play-command" : "program-command",
-        cmd.count > 1 ? cmd.count : 1
-      );
+      const commandDiv = document.createElement("div");
+      commandDiv.className =
+        index === 0 ? "program-command play-command" : "program-command";
+
+      const textSpan = document.createElement("span");
+      textSpan.className = "command-text";
+      textSpan.textContent = text;
+      commandDiv.appendChild(textSpan);
+
+      if (cmd.count > 1) {
+        const countBadge = document.createElement("span");
+        countBadge.className = "count-badge";
+        countBadge.textContent = cmd.count;
+        commandDiv.appendChild(countBadge);
+      }
+
+      // AGREGAR BOTÓN DE ELIMINAR (excepto para PLAY - índice 0)
+      if (index > 0) {
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-command-btn";
+        deleteBtn.innerHTML = "×";
+        deleteBtn.title = "Eliminar este comando";
+
+        deleteBtn.addEventListener("click", function (e) {
+          e.stopPropagation(); // Prevenir eventos del contenedor
+
+          // Encontrar y eliminar este comando específico
+          const commandIndex = findCommandIndex(cmd, index);
+          if (commandIndex !== -1) {
+            program.splice(commandIndex, 1);
+            updateProgramOutput();
+            statusDiv.textContent = "Comando eliminado";
+          }
+        });
+
+        commandDiv.appendChild(deleteBtn);
+      }
+
+      programContainer.appendChild(commandDiv);
     });
 
     if (program.length > 1 && program[0].id === 0 && !isExecuting) {
@@ -758,25 +792,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function resetProgram() {
-    if (config.customCharacter) {
-      try {
-        URL.revokeObjectURL(config.customCharacter);
-      } catch (_) {}
-      config.customCharacter = null;
-    }
-    if (config.customObjective) {
-      try {
-        URL.revokeObjectURL(config.customObjective);
-      } catch (_) {}
-      config.customObjective = null;
-    }
-
+    // SOLO reiniciar el programa, NO la configuración
     program = [];
     isWaitingForPlay = true;
     isExecuting = false;
-    config.startPosition = { x: 0, y: 0 };
-    config.targetPosition = { x: 5, y: 5 };
-    applyConfiguration();
+
+    // Mantener las imágenes personalizadas - NO revocar las URLs
+    // config.customCharacter y config.customObjective se mantienen
+
+    // Solo resetear la posición del personaje a la configuración actual
+    characterState.gridX = config.startPosition.x;
+    characterState.gridY = config.startPosition.y;
+    characterState.rotation = 0;
+
+    updateCharacterPosition();
+    updateProgramOutput();
+
+    statusDiv.textContent = "PROGRAMA BORRADO. ESPERANDO PLAY...";
   }
 
   function handleResize() {
@@ -807,13 +839,19 @@ document.addEventListener("DOMContentLoaded", () => {
       overlay.remove();
       isExecuting = false;
       isWaitingForPlay = true;
-      resetProgram();
+
+      // En lugar de resetProgram(), solo reiniciar el programa
+      program = [];
+      characterState.gridX = config.startPosition.x;
+      characterState.gridY = config.startPosition.y;
+      characterState.rotation = 0;
+      updateCharacterPosition();
+      updateProgramOutput();
+      statusDiv.textContent = "ESPERANDO PLAY ▶...";
     });
 
     successMsg.appendChild(text);
-
     successMsg.appendChild(closeBtn);
-
     overlay.appendChild(successMsg);
 
     const gridWrapper = document.querySelector(".grid-wrapper");
@@ -822,6 +860,25 @@ document.addEventListener("DOMContentLoaded", () => {
     isExecuting = true;
   }
 
+  function findCommandIndex(cmdToFind, displayIndex) {
+    // Convertir el índice de visualización (con comandos agrupados) a índice real del array program
+    if (displayIndex === 0) return 0; // PLAY
+
+    let currentDisplayIndex = 0;
+
+    for (let i = 1; i < program.length; i++) {
+      // Solo contar cuando cambia el tipo de comando
+      if (i === 1 || program[i].id !== program[i - 1].id) {
+        currentDisplayIndex++;
+      }
+
+      if (currentDisplayIndex === displayIndex) {
+        return i;
+      }
+    }
+
+    return program.length - 1; // Fallback: último comando
+  }
   // Inicializar la aplicación
   async function init() {
     // Configurar event listeners
